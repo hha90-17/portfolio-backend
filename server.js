@@ -2,62 +2,78 @@ const express = require('express');
 const cors = require('cors');
 
 const app = express();
-// Render automatically provides a dynamic port via process.env.PORT
+// Render dynamically assigns an environmental port on deployment
 const PORT = process.env.PORT || 5000;
 
 // ==========================================
-// 🔒 SECURITY & CROSS-ORIGIN CONFIGURATION
+// 🔒 SECURITY & CROSS-ORIGIN PRIVILEGES
 // ==========================================
-// Allows your Vercel frontend domain to securely fetch data from this API
+// Permissive CORS setup allows your live Vercel frontend to seamlessly communicate with this API
 app.use(cors({
-    origin: '*', // Allows testing across both local systems and Vercel domains
+    origin: '*',
     methods: ['GET', 'POST'],
     allowedHeaders: ['Content-Type']
 }));
 
-// Built-in middleware to automatically parse incoming JSON payloads
+// Parsers for parsing payload streams directly into clean JSON objects
 app.use(express.json());
 
 // ==========================================
-// 🌐 REST API ENDPOINTS
+// 🌐 SYSTEM REST ENDPOINTS
 // ==========================================
 
-// 1. App Health Check Endpoint (Essential for Render deployment monitoring)
+// 1. Base Homepage Fallback Route (Replaces the "Cannot GET /" error view)
+app.get('/', (req, res) => {
+    res.status(200).send(`
+        <div style="font-family: 'Inter', sans-serif; padding: 40px; background: #0f172a; color: #f8fafc; height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+            <h1 style="color: #38bdf8; margin-bottom: 10px;">🚀 George's Portfolio API Node</h1>
+            <p style="color: #94a3b8; max-width: 500px; line-height: 1.6;">The microservice engine is online and routing traffic smoothly. Incoming form data requests are safely processed via telemetry endpoints.</p>
+            <div style="margin-top: 20px; padding: 10px 20px; background: #1e293b; border-radius: 6px; border: 1px solid #334155;">
+                <code style="color: #34d399;">Status: Operational</code>
+            </div>
+        </div>
+    `);
+});
+
+// 2. Automated Health Status Route (Excellent for checking live connectivity)
 app.get('/api/status', (req, res) => {
     res.status(200).json({ 
         status: "online",
-        message: "George's Data Science Portfolio API is running smoothly on Render.",
+        service: "George's Portfolio Backend Engine",
+        uptime: process.uptime(),
         timestamp: new Date()
     });
 });
 
-// 2. Lead Intake Contact Form POST Endpoint
+// 3. Main Data Stream Intake endpoint (Captures Vercel form submissions)
 app.post('/api/contact', (req, res) => {
     const { name, email, message } = req.body;
 
-    // Strict server-side data validation check
+    // Server-side field level validation guards
     if (!name || !email || !message) {
         return res.status(400).json({ 
             success: false, 
-            message: "Validation failed. Name, email, and message fields are completely required." 
+            message: "Data extraction error: Name, email, and message properties are mandatory." 
         });
     }
 
-    // Capture and cleanly print payload structures inside Render logging consoles
-    console.log(`====================================`);
-    console.log(`📩 NEW CONTACT FORM SUBMISSION RECEIVED:`);
-    console.log(`From: ${name} (${email})`);
-    console.log(`Message: ${message}`);
-    console.log(`====================================`);
+    // Capture and print form inputs directly to your Render live console window
+    console.log(`\n==================================================`);
+    console.log(`📩 NEW CONTACT STREAM INTAKE:`);
+    console.log(`👤 Name:    ${name}`);
+    console.log(`📧 Email:   ${email}`);
+    console.log(`💬 Message: ${message}`);
+    console.log(`📅 Arrived: ${new Date().toISOString()}`);
+    console.log(`==================================================\n`);
 
-    // Respond back to Vercel frontend with validation payload flags
+    // Instant successful response loop back to frontend UI
     res.status(200).json({ 
         success: true, 
-        message: "Data securely processed and logged by the cloud node cluster." 
+        message: "Message processed successfully. Data logged inside server console metrics." 
     });
 });
 
-// Fire up the express networking instance
+// Startup initialization trigger
 app.listen(PORT, () => {
-    console.log(`🚀 API Engine online. Listening on host port: ${PORT}`);
+    console.log(`🚀 George's EASTC/BDTS/24/01067 Portfolio Backend is running smoothly on host port: ${PORT}`);
 });
